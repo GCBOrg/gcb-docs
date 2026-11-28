@@ -1,0 +1,108 @@
+# Gutenberg Control Blocks
+
+> Gutenberg Control Blocks (GCB) is a professional WordPress development tool for agencies and developers: a plugin for building standard Gutenberg blocks in code, with typed fields. It is code-first, not a no-code or low-code block builder. A block is a folder in the theme: `block.json`, a `block.fields.json` declaring its fields (42 field types), and a `render.php` or a component on your own frontend. These docs are built from the plugin's own docs and code. (The plugin's code names start `gcblite`.)
+
+Built from Gutenberg Control Blocks 1.3.1. Every page is also in one file: https://gutenbergcontrolblocks.com/llms-full.txt. Pages marked "generated" are read from the plugin's source code.
+
+## How to build a block
+
+There are two ways. (1) In your theme: add a folder to the theme's `blocks/` folder with three plain files, `block.json`, `block.fields.json` and `render.php`. The folder name is the block's name (`blocks/solace-badge/` registers `gcb/solace-badge`). The editor draws the block from the same `render.php` the page uses, so editing is 1:1 with the front end, with no `edit.js` and no build step. You do NOT register a GCB block yourself: no `register_block_type()` call, nothing in `functions.php`, no `render` key in `block.json`. GCB scans the active theme's `blocks/` folder on every load and registers each folder that has a `block.json` and a `block.fields.json`. Adding the folder is the whole of registration. (2) In your own front end (headless): keep `block.json` and `block.fields.json` in the theme, leave `render.php` out, and write the template as a component in your React, Vue, Svelte or other front end; the editor asks that front end to draw the block. In both, parts marked `data-gcb-field` are edited on the page and the sidebar is built from `block.fields.json`. Blocks are code in files: there is no drag-and-drop block designer and no template editor in wp-admin, though `wp gcb scaffold` or the admin's New screen can write the starting files. Steps: https://gutenbergcontrolblocks.com/guides/how-to-build-a-block/ A complete, tested example with every file in full (a store locator): https://gutenbergcontrolblocks.com/examples/store-locator/. More finished blocks to download and read: https://gutenbergcontrolblocks.com/examples/
+
+## Getting started
+
+- [Overview](https://gutenbergcontrolblocks.com/docs/index.html): GCB gives developers complete control over Gutenberg block development while delivering a premium editing experience for clients.
+- [Quickstart](https://gutenbergcontrolblocks.com/docs/quickstart.html): A GCB block is just typed fields plus some markup.
+- [How GCB works](https://gutenbergcontrolblocks.com/docs/how-it-works.html): Use WordPress to visually manage your components.
+- [CLI scaffolding](https://gutenbergcontrolblocks.com/docs/cli.html): Everything the visual builder does, the command line does too. wp gcb scaffold writes the same block files into your theme, through the exact same scaffolder the admin UI calls, so the output is identical either way.
+- [Using GCB with AI agents](https://gutenbergcontrolblocks.com/docs/ai.html): GCB needs nothing special to work with a coding agent such as Claude Code: a block is a folder of plain files (block.json, block.fields.json, render.php), so an agent writes them like any other code.
+- [Licences and updates](https://gutenbergcontrolblocks.com/docs/licences.html): Your blocks never stop working.
+
+## Building blocks
+
+- [Blocks & attributes](https://gutenbergcontrolblocks.com/docs/blocks.html): A GCB block is three files in a folder:
+- [Writing a block](https://gutenbergcontrolblocks.com/docs/guide/writing-blocks.html): Each block has a tiny PHP/JSON schema in the theme and one React component in your Next.js (or Astro, or any HTTP-SSR) frontend.
+- [Lists, InnerBlocks and the Repeater](https://gutenbergcontrolblocks.com/docs/guide/lists.html): Not everything that appears more than once is a list a person adds to.
+- [InnerBlocks, the repeater and areas](https://gutenbergcontrolblocks.com/docs/blocks/inner.html): The InnerBlocks repeater repeats whole blocks of inner content.
+- [Defaults & placeholders](https://gutenbergcontrolblocks.com/docs/blocks/defaults.html): When a client inserts your block, you rarely want it to appear empty.
+- [Design tokens](https://gutenbergcontrolblocks.com/docs/blocks/tokens.html): GCB reads your theme's design tokens — the colours, font sizes and spacing defined in theme.json — so a field can offer your design system as its choices instead of free-typed values.
+- [Conditional logic](https://gutenbergcontrolblocks.com/docs/guide/conditional-logic.html): Every control supports a conditionalLogic block that hides it unless its rules pass against sibling attribute values:
+- [Show field sets only when conditions match](https://gutenbergcontrolblocks.com/docs/conditional-registration.html): Add a displayWhen clause to any structured-field config to gate when the field set appears.
+- [Validation](https://gutenbergcontrolblocks.com/docs/guide/validation.html): Any field can carry a validation rule.
+- [Drawing on a block in the editor](https://gutenbergcontrolblocks.com/docs/guide/editor-overlays.html): A block's preview is server-rendered and knows nothing of its children, and no JS runs in it.
+- [Collection queries](https://gutenbergcontrolblocks.com/docs/guide/collection-queries.html): Section blocks like a "Featured Projects" grid or a testimonial carousel all follow the same shape: pick a post type, choose between "latest N" and "this exact list, in this order".
+- [Eject to plain WordPress](https://gutenbergcontrolblocks.com/docs/eject.html): Eject turns GCB blocks into one standalone plugin of native Gutenberg blocks that works with GCB switched off, or on a WordPress site that never had GCB.
+
+## Fields
+
+- [Field reference](https://gutenbergcontrolblocks.com/docs/fields/index.html): Every entry in block.fields.json declares one Inspector control.
+- [text & textarea](https://gutenbergcontrolblocks.com/docs/fields/text.html): The simplest fields. text is a single-line input and textarea a multi-line one.
+- [richtext](https://gutenbergcontrolblocks.com/docs/fields/richtext.html): Tiptap-backed rich text editor.
+- [wysiwyg](https://gutenbergcontrolblocks.com/docs/fields/wysiwyg.html): Backwards-compat alias for richtext.
+- [heading-level](https://gutenbergcontrolblocks.com/docs/fields/heading-level.html): A compound control — a text input for the heading text plus a dropdown that picks the heading level (h1..h6, p, div, span).
+- [email](https://gutenbergcontrolblocks.com/docs/fields/email.html): Single-line input with type="email" so mobile keyboards show the @-key and browsers do basic validation.
+- [number](https://gutenbergcontrolblocks.com/docs/fields/number.html): Numeric input with up/down spinners.
+- [code](https://gutenbergcontrolblocks.com/docs/fields/code.html): Monospace textarea for code snippets.
+- [select](https://gutenbergcontrolblocks.com/docs/fields/select.html): Dropdown single-select.
+- [radio](https://gutenbergcontrolblocks.com/docs/fields/radio.html): Single-select shown as a vertical list of radio buttons.
+- [toggle / toggle-group](https://gutenbergcontrolblocks.com/docs/fields/toggle.html): Two field types, each its own control. toggle is an on/off switch that stores a boolean. toggle-group is a single-select segmented control that stores the chosen option's value as a string.
+- [checkbox / checkbox-group](https://gutenbergcontrolblocks.com/docs/fields/checkbox.html): Two related field types. checkbox is a single tick box that saves true or false. checkbox-group is a list of tick boxes, one per option, that saves the values ticked; use it when authors pick zero or more options from a fixed list.
+- [button-group](https://gutenbergcontrolblocks.com/docs/fields/button-group.html): Multi-select shown as a row of pressable buttons.
+- [url](https://gutenbergcontrolblocks.com/docs/fields/url.html): URL picker with a custom display label and an "open in new tab" toggle.
+- [page-link](https://gutenbergcontrolblocks.com/docs/fields/page-link.html): An alias for the url control: the same picker and the same stored value.
+- [date](https://gutenbergcontrolblocks.com/docs/fields/date.html): Date picker.
+- [datetime](https://gutenbergcontrolblocks.com/docs/fields/datetime.html): Date + time picker.
+- [image](https://gutenbergcontrolblocks.com/docs/fields/image.html): Media library image picker.
+- [gallery](https://gutenbergcontrolblocks.com/docs/fields/gallery.html): Multi-image picker with per-item focal point, size, repeat, and fixed-background settings.
+- [file](https://gutenbergcontrolblocks.com/docs/fields/file.html): Non-image attachment picker (PDFs, documents, archives, etc.).
+- [icon](https://gutenbergcontrolblocks.com/docs/fields/icon.html): Visual picker over the WP 7.0+ icon registry.
+- [oembed](https://gutenbergcontrolblocks.com/docs/fields/oembed.html): URL input with a live embed preview underneath.
+- [embed](https://gutenbergcontrolblocks.com/docs/fields/embed.html): A third-party widget — the snippet a provider gives you (Trustpilot, Calendly, Typeform, Elfsight…), pasted as it is.
+- [color](https://gutenbergcontrolblocks.com/docs/fields/color.html): Colour picker that takes its palette from the active theme.json.
+- [background](https://gutenbergcontrolblocks.com/docs/fields/background.html): What a box is painted with — a colour, a gradient, a picture, or a video playing behind its contents — one field, either/or.
+- [size](https://gutenbergcontrolblocks.com/docs/fields/size.html): CSS length input with a unit dropdown (px, em, rem, %, vh, vw).
+- [spacing](https://gutenbergcontrolblocks.com/docs/fields/spacing.html): Preset spacing scale (None / S / M / L, or your theme's spacing tokens) with a custom-value escape hatch.
+- [range](https://gutenbergcontrolblocks.com/docs/fields/range.html): Slider control for numeric or token-bound values.
+- [layout](https://gutenbergcontrolblocks.com/docs/fields/layout.html): How a list's items sit on a wide screen — an advanced "cards per row".
+- [triggers](https://gutenbergcontrolblocks.com/docs/fields/triggers.html): What a Layout's boxes do as the page scrolls, written as a small script: a box that stays on the screen, a slider that changes with the words being read, boxes that fade, move, scale, rotate or blur.
+- [path](https://gutenbergcontrolblocks.com/docs/fields/path.html): A line a person shapes, with stops along it and a box of content set off from each stop: a road with places on it, a journey, a curved timeline.
+- [layers](https://gutenbergcontrolblocks.com/docs/fields/layers.html): A card of one shape with things laid over each other on it, each at its own place and its own depth: a product card with its name, a photo and a badge standing off it.
+- [marks](https://gutenbergcontrolblocks.com/docs/fields/marks.html): A block's brand marks: the blobs, the stamp, the note the site's style draws, placed on the block's band by a person on a popout canvas.
+- [point](https://gutenbergcontrolblocks.com/docs/fields/point.html): Where something sits on the image round it — a hotspot pin, a label on a photo.
+- [hotspots](https://gutenbergcontrolblocks.com/docs/fields/hotspots.html): The hotspots field type, read from the plugin code.
+- [pin-map](https://gutenbergcontrolblocks.com/docs/fields/pin-map.html): A picture you click to place the block's repeater children on — touchpoints on a site map, hotspots on a product shot.
+- [google-map](https://gutenbergcontrolblocks.com/docs/fields/google-map.html): Address autocomplete plus a draggable map marker.
+- [post-object](https://gutenbergcontrolblocks.com/docs/fields/post-object.html): Pick one or many posts (or any custom post type).
+- [relationship](https://gutenbergcontrolblocks.com/docs/fields/relationship.html): Pick several posts and drag them into order.
+- [taxonomy](https://gutenbergcontrolblocks.com/docs/fields/taxonomy.html): Term picker for any taxonomy.
+- [user](https://gutenbergcontrolblocks.com/docs/fields/user.html): WordPress user picker.
+- [query-loop](https://gutenbergcontrolblocks.com/docs/fields/query-loop.html): A paginated server-side query over a post type.
+- [repeater](https://gutenbergcontrolblocks.com/docs/fields/repeater.html): A list of rows in the sidebar: each row a small form (its fields), with Add, remove and drag to reorder.
+- [message](https://gutenbergcontrolblocks.com/docs/fields/message.html): Display-only Inspector note.
+- [Panels: group, panel, tools-panel](https://gutenbergcontrolblocks.com/docs/fields/panels.html): Structural types that group fields into sidebar panels.
+- [Adding your own field type](https://gutenbergcontrolblocks.com/docs/guide/custom-field-types.html): A theme or plugin can add a field type without touching GCB.
+
+## Structured fields
+
+- [Post fields (CPT meta)](https://gutenbergcontrolblocks.com/docs/post-fields.html): GCB's field system isn't just for blocks.
+- [Options pages](https://gutenbergcontrolblocks.com/docs/options-fields.html): Options-page typed fields.
+- [Taxonomy term fields](https://gutenbergcontrolblocks.com/docs/taxonomy-fields.html): Taxonomy term-meta typed fields.
+- [User profile fields](https://gutenbergcontrolblocks.com/docs/user-fields.html): User profile typed fields — wp_usermeta surface.
+- [Fields and post types in JSON files](https://gutenbergcontrolblocks.com/docs/fields-in-json.html): Autoloader for structured-field JSON schemas.
+
+## Headless rendering
+
+- [Headless rendering](https://gutenbergcontrolblocks.com/docs/headless.html): GCB is built for a headless setup: WordPress holds the content, a React frontend (Next.js, Astro, Remix — anything that can run a component server) renders it.
+- [Rendering with a React component](https://gutenbergcontrolblocks.com/docs/guide/react-rendering.html): render.php is optional.
+- [Block parser](https://gutenbergcontrolblocks.com/docs/headless/parser.html): WordPress stores a page as a sequence of HTML comments wrapped around their rendered HTML.
+- [Block registry](https://gutenbergcontrolblocks.com/docs/headless/registry.html): A registry maps a block name (string) to a React component.
+- [Collection helper](https://gutenbergcontrolblocks.com/docs/headless/collection.html): A "section block" usually wants to render a strip of records pulled from a CPT — a projects grid, a testimonial slider, a brands logo wall.
+- [Deploy](https://gutenbergcontrolblocks.com/docs/headless/deploy.html): GCB splits cleanly across hosts: WordPress sits wherever WP traditionally sits (Kinsta, Pressable, WP Engine, a $5 VPS); the React component server sits wherever Next.js / Astro / Remix sits (Vercel, Netlify, Cloudflare, self-hosted Node).
+
+## Reference
+
+- [REST API routes](https://gutenbergcontrolblocks.com/docs/reference/rest-api.html): Every REST route GCB registers, read from its register_rest_route() calls.
+- [PHP functions](https://gutenbergcontrolblocks.com/docs/reference/php-functions.html): Every global gcblite_* function the plugin defines, with its signature as written in the code and the first paragraph of its docblock.
+- [Actions and filters](https://gutenbergcontrolblocks.com/docs/reference/hooks.html): Every gcblite_* (and gcb_*) action and filter the plugin fires, found by reading its do_action() and apply_filters() calls.
+- [JavaScript API](https://gutenbergcontrolblocks.com/docs/reference/javascript.html): The globals GCB puts on window in the editor for themes and plugins to use, read from src/.
+- [wp-config constants](https://gutenbergcontrolblocks.com/docs/reference/constants.html): Constants GCB reads when they are defined, usually in wp-config.php.
+
