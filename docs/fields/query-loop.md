@@ -8,14 +8,14 @@ A paginated server-side query over a post type. The block renders page 1 server-
 
 ## Stored value
 
-object — the query config (postType, perPage, orderby, order, pagination, filterTaxonomies)
+object — the query config (postType, perPage, orderby, metaKey, order, pagination, filterTaxonomies)
 
 ## Supports
 
 - Server-side WP_Query by post type
 - Pagination (numbered pager or load-more button)
 - Front-end taxonomy filtering (AND across facets, OR within a facet)
-- Ordering (date / title / menu_order / rand / modified)
+- Ordering (date / title / menu_order / rand / modified), or by one of the post's own fields (`meta_value`, `meta_value_num`)
 
 ## Config options
 
@@ -23,7 +23,8 @@ object — the query config (postType, perPage, orderby, order, pagination, filt
 |---|---|---|---|
 | `postType` | `string` |  | The post type slug to query (usually the CPT the records live in). |
 | `perPage` | `integer` | `12` | Records per page (1–100, capped at 100). |
-| `orderby` | `string` | `date` | One of: date, title, menu_order, rand, modified. |
+| `orderby` | `string` | `date` | One of: date, title, menu_order, rand, modified, or, to order by one of the post's own fields, `meta_value` (as text) or `meta_value_num` (as a number). The last two need `metaKey`. |
+| `metaKey` | `string` |  | The key of the field (post meta) that `meta_value` and `meta_value_num` order by, such as a post field's `attributeKey`. Lowercase letters, numbers, `_` and `-`. Without it those two orders fall back to date. The editor shows it as "Field key" under "Order by". |
 | `order` | `string` | `DESC` | ASC or DESC. |
 | `pagination` | `string` | `numbered` | `numbered` (page buttons), `loadmore` (a Load-more button), or `none`. |
 | `filterTaxonomies` | `{ slug, label }[]` |  | Taxonomies the visitor can filter by (must belong to the post type). A filter shows on the front end for each one listed; leave it out for no filters. Only these are honoured by the endpoint. |

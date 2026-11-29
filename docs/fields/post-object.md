@@ -26,8 +26,8 @@ Pick one or many posts (or any custom post type). Stores `{ post_type, ids[] }` 
 | `postStatus` | `string` | `publish` | Which post statuses the picker lists. One status, or several as a comma list such as `"publish,draft"`. |
 | `taxonomy` | `string` |  | Pre-filter the results to posts in certain terms: the taxonomy's REST base, such as `categories`. Used together with `taxonomyTerms`. |
 | `taxonomyTerms` | `string` |  | The term IDs to pre-filter by, as a comma list, in the taxonomy named by `taxonomy`. |
-| `enablePostTypeFilter` | `boolean` | `false` | Show a post type dropdown in the picker, when more than one post type is allowed. |
-| `enableTaxonomyFilter` | `boolean` | `false` | Show a dropdown in the picker for each taxonomy listed in `filterTaxonomies`. |
+| `enablePostTypeFilter` | `boolean` | `false` | Show a post type dropdown in the picker, when more than one post type is allowed. Only with `multiple: true`. |
+| `enableTaxonomyFilter` | `boolean` | `false` | Show a dropdown in the picker for each taxonomy listed in `filterTaxonomies`. Only with `multiple: true`: the picker for a single post has a search box and no filters. |
 | `filterTaxonomies` | `{ slug, label }[]` |  | The taxonomies the picker can filter by. `slug` is the taxonomy's REST base, such as `categories`; `label` is the dropdown's name. |
 
 ## Gotchas

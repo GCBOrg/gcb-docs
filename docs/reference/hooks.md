@@ -9,41 +9,42 @@ Every `gcblite_*` (and `gcb_*`) action and filter the plugin fires, found by rea
 | Hook | Type | Fired in |
 |---|---|---|
 | [`gcb_block_dirs`](#gcb_block_dirs) | filter | `includes/Blocks/BlockLoader.php:313`<br>`includes/Eject/Standalone/Source.php:53` |
-| [`gcb_block_fields`](#gcb_block_fields) | filter | `includes/Blocks/BlockLoader.php:591` |
-| [`gcb_block_html`](#gcb_block_html) | filter | `includes/Blocks/BlockLoader.php:502` |
+| [`gcb_block_fields`](#gcb_block_fields) | filter | `includes/Blocks/BlockLoader.php:598` |
+| [`gcb_block_html`](#gcb_block_html) | filter | `includes/Blocks/BlockLoader.php:509` |
 | [`gcb_blocks_raw`](#gcb_blocks_raw) | filter | `includes/RestAPI/RawBlocksField.php:94` |
-| [`gcb_brand_marks`](#gcb_brand_marks) | filter | `includes/Blocks/BrandMarks.php:48` |
-| [`gcb_builder_block_roots`](#gcb_builder_block_roots) | filter | `includes/RestAPI/BuilderAPI.php:316` |
+| [`gcb_brand_marks`](#gcb_brand_marks) | filter | `includes/Blocks/BrandMarks.php:49` |
+| [`gcb_builder_block_roots`](#gcb_builder_block_roots) | filter | `includes/RestAPI/BuilderAPI.php:317` |
 | [`gcb_close_wp_front`](#gcb_close_wp_front) | filter | `includes/Frontend/Headless.php:138` |
 | [`gcb_control_types`](#gcb_control_types) | filter | `includes/Fields/ControlTypes.php:169` |
 | [`gcb_custom_icons`](#gcb_custom_icons) | filter | `includes/Icons/IconCollection.php:121` |
-| [`gcb_editor_preview_html`](#gcb_editor_preview_html) | filter | `includes/RestAPI/RenderAPI.php:435` |
-| [`gcb_eject_class_roots`](#gcb_eject_class_roots) | filter | `includes/Eject/Standalone/Helpers.php:70` |
+| [`gcb_editor_preview_html`](#gcb_editor_preview_html) | filter | `includes/RestAPI/RenderAPI.php:439` |
+| [`gcb_eject_class_roots`](#gcb_eject_class_roots) | filter | `includes/Eject/Standalone/Helpers.php:119` |
 | [`gcb_eject_search_dirs`](#gcb_eject_search_dirs) | filter | `includes/Eject/Standalone/Source.php:41` |
 | [`gcb_eject_site_css`](#gcb_eject_site_css) | filter | `includes/Eject/Standalone/Package.php:741` |
 | [`gcb_embed_hosts`](#gcb_embed_hosts) | filter | `includes/Render/embed.php:46` |
 | [`gcb_expose_blocks_raw`](#gcb_expose_blocks_raw) | filter | `includes/RestAPI/RawBlocksField.php:50` |
 | [`gcb_focus_field_attribute`](#gcb_focus_field_attribute) | filter | `includes/FocusField/helpers.php:48` |
-| [`gcb_force_component_server`](#gcb_force_component_server) | filter | `includes/RestAPI/RenderAPI.php:335` |
-| [`gcb_frontend_url`](#gcb_frontend_url) | filter | `includes/Assets/EditorAssets.php:99`<br>`includes/Frontend/Url.php:40` |
+| [`gcb_force_component_server`](#gcb_force_component_server) | filter | `includes/RestAPI/RenderAPI.php:338` |
+| [`gcb_frontend_url`](#gcb_frontend_url) | filter | `includes/Assets/EditorAssets.php:99`<br>`includes/Frontend/Url.php:43` |
 | [`gcb_google_maps_api_key`](#gcb_google_maps_api_key) | filter | `includes/Integrations/GoogleMapsKey.php:58` |
 | [`gcb_headless_links`](#gcb_headless_links) | filter | `includes/Frontend/Headless.php:48` |
 | [`gcb_icon_block_roots`](#gcb_icon_block_roots) | filter | `includes/Icons/DrawnIcons.php:536` |
 | [`gcb_icon_sources`](#gcb_icon_sources) | filter | `includes/Icons/IconSources.php:36` |
 | [`gcb_icon_svg`](#gcb_icon_svg) | filter | `includes/Eject/Standalone/carried.php:36`<br>`includes/Render/text.php:131` |
 | [`gcb_kit_dirs`](#gcb_kit_dirs) | filter | `includes/Eject/Standalone/Kit.php:27` |
-| [`gcb_offered_blocks`](#gcb_offered_blocks) | filter | `includes/Blocks/BlockExamples.php:246` |
+| [`gcb_offered_blocks`](#gcb_offered_blocks) | filter | `includes/Blocks/BlockExamples.php:251` |
 | [`gcb_post_card`](#gcb_post_card) | filter | `includes/Render/card.php:38` |
 | [`gcb_post_type_schema`](#gcb_post_type_schema) | filter | `includes/PostTypes/Schema.php:25` |
 | [`gcb_preview_allowed_html`](#gcb_preview_allowed_html) | filter | `includes/Rendering/PreviewSanitizer.php:161` |
 | [`gcb_public_user_field_value`](#gcb_public_user_field_value) | filter | `includes/User/Registrar.php:178` |
 | [`gcb_query_loop_kit_args`](#gcb_query_loop_kit_args) | filter | `includes/Blocks/Queries/QueryLoop.php:232` |
 | [`gcb_register_control_types`](#gcb_register_control_types) | action | `includes/Fields/ControlTypes.php:120` |
+| [`gcb_render_helper_files`](#gcb_render_helper_files) | filter | `includes/Eject/Standalone/Helpers.php:71` |
 | [`gcb_render_secret`](#gcb_render_secret) | filter | `includes/Frontend/Secret.php:52` |
 | [`gcb_revalidate_paths`](#gcb_revalidate_paths) | filter | `includes/RestAPI/CacheRevalidator.php:127` |
-| [`gcb_settings_after_form`](#gcb_settings_after_form) | action | `includes/Admin/Settings.php:348` |
+| [`gcb_settings_after_form`](#gcb_settings_after_form) | action | `includes/Admin/Settings.php:410` |
 | [`gcb_user_is_public`](#gcb_user_is_public) | filter | `includes/User/Registrar.php:205` |
-| [`gcb_validation_post_types`](#gcb_validation_post_types) | filter | `includes/RestAPI/ValidationAPI.php:53`<br>`includes/RestAPI/ValidationAPI.php:54` |
+| [`gcb_validation_post_types`](#gcb_validation_post_types) | filter | `includes/RestAPI/ValidationAPI.php:60` |
 | [`gcblite_google_maps_api_key`](#gcblite_google_maps_api_key) | filter | `includes/Integrations/GoogleMapsKey.php:48` |
 
 ## gcb_block_dirs
@@ -368,6 +369,16 @@ do_action('gcb_register_control_types');
 
 Fired in: Fires on `init` at priority 4, just before blocks are registered and typed — register field types here:
 
+## gcb_render_helper_files
+
+Filter. Called as:
+
+```php
+apply_filters('gcb_render_helper_files', []);
+```
+
+Fired in: Render helper files that are not this plugin's: another plugin adds the path of a file of plain, guarded functions on `gcb_render_helper_files` (GCB AI: the video player helper, gcb_media_html and its kin), and Eject carries from it as it does from includes/Render.
+
 ## gcb_render_secret
 
 Filter. Called as:
@@ -409,11 +420,10 @@ Fired in: Is this user shown to whoever asks? Core's rule for its users endpoint
 Filter. Called as:
 
 ```php
-apply_filters('gcb_validation_post_types', [...]);
 apply_filters('gcb_validation_post_types', []);
 ```
 
-Let CPTs / custom surfaces opt in: apply_filters('gcb_validation_post_types', [...]).
+Fired in: Guard the saves of each post type named through the gcb_validation_post_types filter.
 
 ## gcblite_google_maps_api_key
 

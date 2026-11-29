@@ -20,10 +20,11 @@ object — { x, y } in 0..1
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `default` | `object` | `{ x: 0.5, y: 0.5 }` | Where a new pin starts. |
-| `help` | `string` | `Click or drag on the picture to place the pin. Zoom in for precision.` | The line shown under the picker. This field takes its help text from `help`. |
+| `helpText` | `string` | `Click or drag on the picture to place the pin. Zoom in for precision.` | The line shown under the picker. |
 
 ## Gotchas
 
+- The help line is `helpText`, as on every field. `help`, the key this field used to read, still works.
 - The value is a fraction of the image's box, not pixels — it keeps its place at every size.
 - The element it positions must be `position:absolute` inside the image's box; the control does not add that.
 

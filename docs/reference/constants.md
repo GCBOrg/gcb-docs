@@ -13,15 +13,15 @@ define('GCBLITE_COMPONENT_SERVER_URL', 'https://your-frontend.example.com');
 
 | Constant | Read in |
 |---|---|
-| [`GCB_EDITOR_PREVIEW`](#gcb_editor_preview) | `includes/RestAPI/RenderAPI.php:389` |
-| [`GCB_LICENCE_API`](#gcb_licence_api) | `includes/Licence/gcblite-licence.php:23`<br>`includes/Licence/gcblite-licence.php:30` |
+| [`GCB_EDITOR_PREVIEW`](#gcb_editor_preview) | `includes/RestAPI/RenderAPI.php:393` |
+| [`GCB_LICENCE_API`](#gcb_licence_api) | `includes/Licence/gcblite-licence.php:24`<br>`includes/Licence/gcblite-licence.php:31` |
 | [`GCB_PLUGIN_FILE`](#gcb_plugin_file) | `gutenberg-control-blocks.php:24` |
-| [`GCBLITE_EDITOR_PREVIEW`](#gcblite_editor_preview) | `includes/RestAPI/RenderAPI.php:386` |
-| [`GCBLITE_LICENCE_API`](#gcblite_licence_api) | `includes/Licence/gcblite-licence.php:23`<br>`includes/Licence/gcblite-licence.php:26` |
+| [`GCBLITE_EDITOR_PREVIEW`](#gcblite_editor_preview) | `includes/RestAPI/RenderAPI.php:390` |
+| [`GCBLITE_LICENCE_API`](#gcblite_licence_api) | `includes/Licence/gcblite-licence.php:24`<br>`includes/Licence/gcblite-licence.php:27` |
 
 ## GCB_EDITOR_PREVIEW
 
-Where it is first read (`includes/RestAPI/RenderAPI.php:389`):
+Where it is first read (`includes/RestAPI/RenderAPI.php:393`):
 
 ```php
     if (!defined('GCB_EDITOR_PREVIEW')) {
@@ -32,13 +32,13 @@ Where it is first read (`includes/RestAPI/RenderAPI.php:389`):
 
 ## GCB_LICENCE_API
 
-Where it is first read (`includes/Licence/gcblite-licence.php:23`):
+Where it is first read (`includes/Licence/gcblite-licence.php:24`):
 
 ```php
-if ( ! defined( 'GCBLITE_LICENCE_API' ) && defined( 'GCB_LICENCE_API' ) ) {
-	define( 'GCBLITE_LICENCE_API', GCB_LICENCE_API ); // 1.3.1: the new name, read first
+if (!defined('GCBLITE_LICENCE_API') && defined('GCB_LICENCE_API')) {
+    define('GCBLITE_LICENCE_API', GCB_LICENCE_API); // 1.3.1: the new name, read first
 }
-if ( ! defined( 'GCBLITE_LICENCE_API' ) ) {
+if (!defined('GCBLITE_LICENCE_API')) {
 ```
 
 ## GCB_PLUGIN_FILE
@@ -54,7 +54,7 @@ define('GCBLITE_PLUGIN_URL', plugin_dir_url(__FILE__));
 
 ## GCBLITE_EDITOR_PREVIEW
 
-Where it is first read (`includes/RestAPI/RenderAPI.php:386`):
+Where it is first read (`includes/RestAPI/RenderAPI.php:390`):
 
 ```php
 if (!defined('GCBLITE_EDITOR_PREVIEW')) {
@@ -65,11 +65,11 @@ if (!defined('GCB_EDITOR_PREVIEW')) {
 
 ## GCBLITE_LICENCE_API
 
-Where it is first read (`includes/Licence/gcblite-licence.php:23`):
+Where it is first read (`includes/Licence/gcblite-licence.php:24`):
 
 ```php
-if ( ! defined( 'GCBLITE_LICENCE_API' ) && defined( 'GCB_LICENCE_API' ) ) {
-	define( 'GCBLITE_LICENCE_API', GCB_LICENCE_API ); // 1.3.1: the new name, read first
+if (!defined('GCBLITE_LICENCE_API') && defined('GCB_LICENCE_API')) {
+    define('GCBLITE_LICENCE_API', GCB_LICENCE_API); // 1.3.1: the new name, read first
 }
-if ( ! defined( 'GCBLITE_LICENCE_API' ) ) {
+if (!defined('GCBLITE_LICENCE_API')) {
 ```

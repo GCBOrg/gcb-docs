@@ -46,7 +46,7 @@ On a block, rules are checked in the editor as your client works, and WordPress 
 
 This is the same guard that enforces a `<Repeater>` marker's `min` and `max` (see [InnerBlocks, the repeater and areas](https://gutenbergcontrolblocks.com/docs/blocks/inner.html)); one block can be refused for both at once.
 
-How it works: the editor reports each block's errors to the server as they change (`POST /gcb/v1/validation-state`, kept for five minutes), and a `rest_pre_insert_{post_type}` filter refuses the save with a `gcblite_validation_error`. That covers posts, pages and, in the Site Editor, templates and template parts. For a custom post type edited in the block editor, add it with the `gcb_validation_post_types` filter:
+How it works: the editor reports each block's errors to the server as they change (`POST /gcb/v1/validation-state`, kept for five minutes), and a `rest_pre_insert_{post_type}` filter refuses the save with a `gcblite_validation_error`. That covers posts, pages and, in the Site Editor, templates and template parts. For a custom post type edited in the block editor, add it with the `gcb_validation_post_types` filter, from your theme's `functions.php` or a plugin:
 
 ```php
 add_filter( 'gcb_validation_post_types', fn( $types ) => [ ...$types, 'case_study' ] );
@@ -69,8 +69,8 @@ Fields on a post type ([Post fields](https://gutenbergcontrolblocks.com/docs/pos
 
 ## Options, term and user fields
 
-- **Options pages:** an invalid save is refused and nothing is stored.
-- **Term and user fields:** the values are saved; the rules are checked on save, but the screen does not yet show which field failed.
+- **Options pages:** an invalid save is refused and nothing is stored. Back on the page, a notice says "Nothing was saved. Some fields need attention:" and lists each field with its message.
+- **Term and user fields:** the values are saved, and the rules are checked on save. When a field fails, the screen that follows shows a notice above the fields, "Your changes were saved, but some fields need attention:", listing each field with its message. It shows once.
 
 ## Config validation (registration time)
 

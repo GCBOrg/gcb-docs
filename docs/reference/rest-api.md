@@ -8,23 +8,10 @@ Every REST route GCB registers, read from its `register_rest_route()` calls. Met
 
 | Method | Route | Access | Source |
 |---|---|---|---|
-| GET | `/wp-json/gcbpro/v1/blocks` | Needs `manage_options` | `Eject/EjectAPI.php:33` |
-| POST | `/wp-json/gcbpro/v1/eject-block` | Needs `manage_options` | `Eject/EjectAPI.php:39` |
-| POST | `/wp-json/gcbpro/v1/eject` | Needs `manage_options` | `Eject/EjectAPI.php:47` |
 
 Source paths are under the plugin's `includes/` folder.
 
 ## Notes from the code
-
-### `GET /wp-json/gcbpro/v1/blocks`
-
-### `POST /wp-json/gcbpro/v1/eject-block`
-
-Arguments: `slug`, `name`.
-
-### `POST /wp-json/gcbpro/v1/eject`
-
-Arguments: `slug`, `slugs`, `package`, `dry_run`, `force`.
 
 ## Fields added to WordPress's own routes
 

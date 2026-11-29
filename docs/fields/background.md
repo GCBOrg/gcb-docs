@@ -15,8 +15,8 @@ object — { kind: "color" | "gradient" | "image" | "video", color?: string (hex
 - Colour — the theme palette or a custom colour, as the color control.
 - Gradient — the theme gradients or a custom one, as the color control with gradients.
 - Image — the media library, set to cover, contain or tile, fixed or scrolling, with a focal point; and a colour under it. A tiled picture takes a width and repeats; turn Repeat off to paint it once.
-- Video — a YouTube, Vimeo or file address, or an uploaded video; a poster; play by itself (always muted — a background never makes a sound), loop, a pause button, and on phones play it or show the poster. Its poster paints the box until the player is there, and in the editor; the player is laid over the box at render. A hero that moves on the real page is this, not a picture.
-- Render — `\GCBLite\Contract\Fields::background_video($value)` says what plays (src, poster, autoplay, loop, phones, pause) or null; the player is the build's to lay over the box.
+- Video — a YouTube, Vimeo or file address, or an uploaded video; a poster; play by itself (always muted — a background never makes a sound), loop, a pause button, and on phones play it or show the poster. Its poster paints the box, on the page and in the editor; the video itself is the render's to lay over the box (see Render). A hero that moves on the real page is this, not a picture.
+- Render — `\GCBLite\Contract\Fields::background_video($value)` says what plays (src, poster, autoplay, loop, phones, pause) or null. GCB stores the choice and paints the poster; it has no video player and loads no script from another server. Lay your own `<video>` over the box from those values, or call `gcb_media_bg_video($value, $key)`, which the GCB AI add-on provides (without the add-on that call prints nothing and the poster stays).
 - Render — `\GCBLite\Contract\Fields::background_style($value, $scrim = null)` gives the inline style for the box; `$scrim = [color, strength]` is laid as the top layer over a picture (words over a picture need one); the editor computes the base style from `styleOf()`.
 
 ## Config options

@@ -209,7 +209,7 @@ define('GCB_RENDER_SECRET', 'long-random-string');
 RENDER_SECRET=long-random-string
 ```
 
-Or set it in Settings → Gutenberg Control Blocks → *Render auth secret* (with a Generate button). gcb-next-starter ships a `middleware.js` that does a constant-time compare of `RENDER_SECRET` against the incoming header and 401s anything else. If the env is unset the route stays open, which is fine for `npm run dev` smoke tests and unsafe for production. **Set the secret on both ends or pin the frontend behind a private network.**
+Or set it in Settings → Gutenberg Control Blocks → *Render secret* (with a Generate button). gcb-next-starter ships a `middleware.js` that does a constant-time compare of `RENDER_SECRET` against the incoming header and 401s anything else. If the env is unset the route stays open, which is fine for `npm run dev` smoke tests and unsafe for production. **Set the secret on both ends or pin the frontend behind a private network.**
 
 What's not gated by that secret: `/wordpress/styles.css` and `/wordpress/editor.css`. Those are stylesheets the browser fetches from the editor's `<link>` tag, and the browser doesn't have the WP-to-frontend secret. Treat them as public.
 

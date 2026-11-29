@@ -81,7 +81,7 @@ The `taxonomy_term` value shape is `{ taxonomy, term }` — use the term slug, n
 | `contains` | the post has the term (`taxonomy_term`), or the text holds yours. |
 | `not_contains` | the opposite of `contains`. |
 | `>`, `>=`, `<`, `<=` | both are numbers and the comparison holds. |
-| `empty` | the key has no value. |
+| `empty` | the key is one this screen has, and it has no value (a page with no template). |
 | `not_empty` | the key has a value. |
 
 ## How it's evaluated
@@ -90,7 +90,7 @@ The evaluator runs in `RuleEngine::matches()` on each registrar's render hook. F
 
 Missing `displayWhen` means "always show" — same behaviour as before this feature existed.
 
-**An unknown key has no value.** A rule on it never passes `=`, `in` or `contains`, so a mistyped key hides the panel instead of showing it on every screen. The negative operators (`!=`, `not_in`, `not_contains`) and `empty` do pass on a key with no value, so check your key names with care when you use one of them.
+**A rule on an unknown key never passes**, whatever its operator: `!=`, `not_in`, `not_contains` and `empty` fail on it too. So a mistyped key hides the panel instead of showing it on every screen. A key is unknown when it is not one of the keys of that surface in the table above: `post_type` on an options page is as unknown as a typo.
 
 ## Examples
 

@@ -125,7 +125,7 @@ PHP marker attributes are strings/JSON; React props are real values:
 />
 ```
 
-To have `min` and `max` checked on the server for a custom post type as well, name it in the filter. GCB reads the filter as it loads, so add it from a must-use plugin (`wp-content/mu-plugins/`), not from your theme's `functions.php`:
+To have `min` and `max` checked on the server for a custom post type as well, name it in the filter, from your theme's `functions.php` or a plugin:
 
 ```php
 add_filter('gcb_validation_post_types', function ($types) {

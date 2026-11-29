@@ -54,7 +54,7 @@ The plugin's main file. The plugin defines GCBLITE_PLUGIN_FILE (see README); wit
 
 - **@return** string
 
-_Source: `includes/Licence/gcblite-licence.php:41`_
+_Source: `includes/Licence/gcblite-licence.php:42`_
 
 ### `gcblite_licence_basename()`
 
@@ -66,7 +66,7 @@ gcblite_licence_basename()
 
 - **@return** string
 
-_Source: `includes/Licence/gcblite-licence.php:62`_
+_Source: `includes/Licence/gcblite-licence.php:63`_
 
 ### `gcblite_licence_slug()`
 
@@ -78,7 +78,7 @@ gcblite_licence_slug()
 
 - **@return** string
 
-_Source: `includes/Licence/gcblite-licence.php:80`_
+_Source: `includes/Licence/gcblite-licence.php:81`_
 
 ### `gcblite_licence_installed_version()`
 
@@ -90,7 +90,7 @@ The installed version.
 
 - **@return** string
 
-_Source: `includes/Licence/gcblite-licence.php:98`_
+_Source: `includes/Licence/gcblite-licence.php:99`_
 
 ### `gcblite_licence_site()`
 
@@ -102,7 +102,7 @@ This site's address, as the licence server counts it.
 
 - **@return** string
 
-_Source: `includes/Licence/gcblite-licence.php:123`_
+_Source: `includes/Licence/gcblite-licence.php:124`_
 
 ### `gcblite_licence_get()`
 
@@ -114,12 +114,12 @@ The stored licence.
 
 - **@return** array
 
-_Source: `includes/Licence/gcblite-licence.php:148`_
+_Source: `includes/Licence/gcblite-licence.php:149`_
 
 ### `gcblite_licence_save()`
 
 ```php
-gcblite_licence_save( $changes )
+gcblite_licence_save($changes)
 ```
 
 Save the licence (merged into what's stored).
@@ -127,7 +127,7 @@ Save the licence (merged into what's stored).
 - **@param** `array` `$changes` Fields to change.
 - **@return** array The licence as saved.
 
-_Source: `includes/Licence/gcblite-licence.php:179`_
+_Source: `includes/Licence/gcblite-licence.php:180`_
 
 ### `gcblite_licence_is_active()`
 
@@ -139,12 +139,12 @@ Whether updates are on. For the updater and the admin screens only (see the note
 
 - **@return** bool
 
-_Source: `includes/Licence/gcblite-licence.php:199`_
+_Source: `includes/Licence/gcblite-licence.php:200`_
 
 ### `gcblite_licence_request()`
 
 ```php
-gcblite_licence_request( $path, $params )
+gcblite_licence_request($path, $params)
 ```
 
 Call the licence server.
@@ -153,12 +153,12 @@ Call the licence server.
 - **@param** `array` `$params` Sent as a form body.
 - **@return** array|WP_Error The decoded JSON (with 'http_code'), or an error when the server can't be reached.
 
-_Source: `includes/Licence/gcblite-licence.php:220`_
+_Source: `includes/Licence/gcblite-licence.php:221`_
 
 ### `gcblite_licence_from_reply()`
 
 ```php
-gcblite_licence_from_reply( $licence, $activated )
+gcblite_licence_from_reply($licence, $activated)
 ```
 
 Turn a server reply's licence block into what we store.
@@ -167,12 +167,12 @@ Turn a server reply's licence block into what we store.
 - **@param** `bool` `$activated` Whether this site is on the licence.
 - **@return** array
 
-_Source: `includes/Licence/gcblite-licence.php:256`_
+_Source: `includes/Licence/gcblite-licence.php:257`_
 
 ### `gcblite_licence_activate()`
 
 ```php
-gcblite_licence_activate( $key )
+gcblite_licence_activate($key)
 ```
 
 Activate a key on this site.
@@ -180,7 +180,7 @@ Activate a key on this site.
 - **@param** `string` `$key` The key as typed.
 - **@return** array|WP_Error The stored licence, or why it failed.
 
-_Source: `includes/Licence/gcblite-licence.php:291`_
+_Source: `includes/Licence/gcblite-licence.php:292`_
 
 ### `gcblite_licence_deactivate()`
 
@@ -192,7 +192,7 @@ Deactivate this site, freeing its place on the licence. The key is forgotten too
 
 - **@return** true|WP_Error
 
-_Source: `includes/Licence/gcblite-licence.php:345`_
+_Source: `includes/Licence/gcblite-licence.php:346`_
 
 ### `gcblite_licence_refresh()`
 
@@ -204,7 +204,7 @@ Ask the server for the licence's current state (read-only) and store it.
 
 - **@return** array|WP_Error
 
-_Source: `includes/Licence/gcblite-licence.php:383`_
+_Source: `includes/Licence/gcblite-licence.php:384`_
 
 ### `gcblite_licence_forget_update_info()`
 
@@ -214,7 +214,7 @@ gcblite_licence_forget_update_info()
 
 Drop the cached update info, so the next update check asks the server again.
 
-_Source: `includes/Licence/gcblite-licence.php:422`_
+_Source: `includes/Licence/gcblite-licence.php:423`_
 
 ## includes
 
@@ -231,7 +231,7 @@ _Source: `includes/Licence/includes/licence-admin.php:23`_
 ### `gcblite_licence_action_link()`
 
 ```php
-gcblite_licence_action_link( $links )
+gcblite_licence_action_link($links)
 ```
 
 A "Licence" link beside Deactivate on the Plugins screen.
@@ -271,12 +271,12 @@ gcblite_licence_render_result()
 
 Show the outcome of the last activate/deactivate (kept for one page load).
 
-_Source: `includes/Licence/includes/licence-admin.php:193`_
+_Source: `includes/Licence/includes/licence-admin.php:119`_
 
 ### `gcblite_licence_redirect()`
 
 ```php
-gcblite_licence_redirect( $type, $text )
+gcblite_licence_redirect($type, $text)
 ```
 
 Remember an outcome and go back to the screen.
@@ -284,7 +284,7 @@ Remember an outcome and go back to the screen.
 - **@param** `string` `$type` 'ok' or 'error'.
 - **@param** `string` `$text` What to say.
 
-_Source: `includes/Licence/includes/licence-admin.php:221`_
+_Source: `includes/Licence/includes/licence-admin.php:147`_
 
 ### `gcblite_licence_handle_activate()`
 
@@ -294,7 +294,7 @@ gcblite_licence_handle_activate()
 
 The Activate button.
 
-_Source: `includes/Licence/includes/licence-admin.php:246`_
+_Source: `includes/Licence/includes/licence-admin.php:172`_
 
 ### `gcblite_licence_handle_deactivate()`
 
@@ -304,7 +304,7 @@ gcblite_licence_handle_deactivate()
 
 The Deactivate / Remove key buttons.
 
-_Source: `includes/Licence/includes/licence-admin.php:271`_
+_Source: `includes/Licence/includes/licence-admin.php:197`_
 
 ### `gcblite_licence_notice()`
 
@@ -314,12 +314,12 @@ gcblite_licence_notice()
 
 A notice on the Dashboard, Plugins and Updates screens when updates are off. Never on every screen: the blocks still work, so this is a reminder, not an alarm.
 
-_Source: `includes/Licence/includes/licence-admin.php:296`_
+_Source: `includes/Licence/includes/licence-admin.php:222`_
 
 ### `gcblite_updater_fetch()`
 
 ```php
-gcblite_updater_fetch( $force = false )
+gcblite_updater_fetch($force = false)
 ```
 
 Ask the licence server about the latest release. Cached for 6 hours (1 hour after a failure).
@@ -332,7 +332,7 @@ _Source: `includes/Licence/includes/licence-updater.php:31`_
 ### `gcblite_updater_inject()`
 
 ```php
-gcblite_updater_inject( $transient )
+gcblite_updater_inject($transient)
 ```
 
 Add GCB to WordPress's list of plugin updates.
@@ -345,7 +345,7 @@ _Source: `includes/Licence/includes/licence-updater.php:90`_
 ### `gcblite_updater_details()`
 
 ```php
-gcblite_updater_details( $result, $action, $args )
+gcblite_updater_details($result, $action, $args)
 ```
 
 The "View details" popup on the Plugins and Updates screens.
@@ -360,7 +360,7 @@ _Source: `includes/Licence/includes/licence-updater.php:141`_
 ### `gcblite_updater_after_upgrade()`
 
 ```php
-gcblite_updater_after_upgrade( $upgrader, $extra )
+gcblite_updater_after_upgrade($upgrader, $extra)
 ```
 
 After GCB updates, forget the cached release so the next check sees the new version as current.
@@ -373,7 +373,7 @@ _Source: `includes/Licence/includes/licence-updater.php:180`_
 ### `gcblite_updater_renew_message()`
 
 ```php
-gcblite_updater_renew_message( $plugin_data, $response )
+gcblite_updater_renew_message($plugin_data, $response)
 ```
 
 On the Plugins screen, under "There is a new version": say why there's no update link.

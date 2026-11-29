@@ -11,7 +11,38 @@ GCB splits cleanly across hosts: WordPress sits wherever WP traditionally sits (
 NEXT_PUBLIC_WP_URL=https://wp.yoursite.com
 ```
 
-On the WordPress side, in *Settings → Gutenberg Control Blocks*, set the frontend URL — for production, this is the public Vercel / Netlify URL. You can also set it in `wp-config.php` with `GCB_COMPONENT_SERVER_URL`, or with the `gcb_frontend_url` filter.
+On the WordPress side, in *Settings → Gutenberg Control Blocks*, turn on *This site uses a separate front end* and set the *Front-end URL* — for production, this is the public Vercel / Netlify URL. You can also set it in `wp-config.php` with `GCB_COMPONENT_SERVER_URL`, or with the `gcb_frontend_url` filter.
+
+### Which value wins
+
+Each headless setting can come from three places. The first one that gives a value is used:
+
+1. a constant in `wp-config.php`,
+2. a filter,
+3. the settings page.
+
+| Setting | Constant | Filter |
+|---|---|---|
+| Front-end URL | `GCB_COMPONENT_SERVER_URL` | `gcb_frontend_url` |
+| Render secret | `GCB_RENDER_SECRET` | `gcb_render_secret` |
+| Clear the front end's cache on save | `GCB_REVALIDATE_ENABLED` | none |
+| Revalidation endpoint | `GCB_REVALIDATE_URL` | none |
+| Revalidation secret | `GCB_REVALIDATE_SECRET` | none |
+| Google Maps API key | `GCB_GOOGLE_MAPS_API_KEY` | `gcblite_google_maps_api_key` |
+
+The older `GCBLITE_…` constant names still work. A setting that a constant or filter decides is shown read-only on the settings page, marked "Set in wp-config.php" or "Set in code", and a key or secret set that way is never sent to the browser. Keeping secrets in `wp-config.php` means they never live in the database.
+
+Turning *This site uses a separate front end* off stops WordPress using the URL and secrets saved on the settings page, without deleting them. It does not switch off a URL that comes from the constant or the filter.
+
+### The render cache
+
+WordPress caches each block's HTML from your front end. Three things bypass that cache, any one of them is enough:
+
+- `WP_DEBUG` is on,
+- *Disable render cache* is on in the settings (the whole site),
+- `?gcblite_no_cache=1` on the address, for one request, for someone signed in who can edit posts.
+
+Bypassing affects reads only: saving a post still adds its blocks to the cache.
 
 ## The route your frontend serves
 
@@ -23,7 +54,7 @@ GET {frontend}/wordpress/render/{slug}?attrs={the block's attributes, as JSON}
 
 `{slug}` is the block's name without `gcb/`. Answer with the block's markup inside a `<wp-block-wrapper data-block-name="{slug}" data-cache-timestamp="{time}">` element. WordPress keeps what is inside the wrapper and drops the rest of the page; a response without the wrapper is treated as a failure, and one without the timestamp is shown but not cached.
 
-Set a shared secret (`GCB_RENDER_SECRET` in `wp-config.php`, or *Render auth secret* in the settings) and WordPress sends it with every request in the `x-gcblite-render-secret` header. Refuse requests that do not carry it.
+Set a shared secret (`GCB_RENDER_SECRET` in `wp-config.php`, or *Render secret* in the settings) and WordPress sends it with every request in the `x-gcblite-render-secret` header. Refuse requests that do not carry it.
 
 ## Pattern 1 — Vercel + WP-on-anything
 

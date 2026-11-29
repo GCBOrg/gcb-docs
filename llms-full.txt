@@ -1,6 +1,6 @@
 # Gutenberg Control Blocks — full documentation
 
-> Every page of the GCB docs (https://gutenbergcontrolblocks.com/docs/) as plain markdown, built from Gutenberg Control Blocks 1.3.1. You do not register a GCB block: a folder in the theme's blocks/ folder with block.json and block.fields.json is registered by GCB itself.
+> Every page of the GCB docs (https://gutenbergcontrolblocks.com/docs/) as plain markdown, built from Gutenberg Control Blocks 1.3.2. You do not register a GCB block: a folder in the theme's blocks/ folder with block.json and block.fields.json is registered by GCB itself.
 
 
 ---
@@ -472,7 +472,7 @@ define('GCB_RENDER_SECRET', 'long-random-string');
 RENDER_SECRET=long-random-string
 ```
 
-Or set it in Settings → Gutenberg Control Blocks → *Render auth secret* (with a Generate button). gcb-next-starter ships a `middleware.js` that does a constant-time compare of `RENDER_SECRET` against the incoming header and 401s anything else. If the env is unset the route stays open, which is fine for `npm run dev` smoke tests and unsafe for production. **Set the secret on both ends or pin the frontend behind a private network.**
+Or set it in Settings → Gutenberg Control Blocks → *Render secret* (with a Generate button). gcb-next-starter ships a `middleware.js` that does a constant-time compare of `RENDER_SECRET` against the incoming header and 401s anything else. If the env is unset the route stays open, which is fine for `npm run dev` smoke tests and unsafe for production. **Set the secret on both ends or pin the frontend behind a private network.**
 
 What's not gated by that secret: `/wordpress/styles.css` and `/wordpress/editor.css`. Those are stylesheets the browser fetches from the editor's `<link>` tag, and the browser doesn't have the WP-to-frontend secret. Treat them as public.
 
@@ -707,7 +707,7 @@ So `name:text` and `name:text:Name` produce the same control; `name` alone gives
 | `<name>` | Block slug — lowercase, hyphenated. Required unless you pass `--spec` or `--stdin`. |
 | `--title=<title>` | Display title. Defaults to a title-cased `<name>`. |
 | `--description=<text>` | Block description. |
-| `--icon=<dashicon>` | Dashicon name. Default `admin-generic`. |
+| `--icon=<dashicon>` | [Dashicon](https://developer.wordpress.org/resource/dashicons/) name, without the `dashicons-` prefix. Default `admin-generic`. |
 | `--category=<cat>` | Block category. Default `widgets`. |
 | `--controls=<csv>` | Controls in the `attributeKey:type:Label` format above. |
 | `--spec=<file>` | Read a JSON spec from a file (see below). |
@@ -744,7 +744,7 @@ For anything past a couple of simple controls, describe the block as JSON. The s
 }
 ```
 
-`block_name` is the only required key; `meta` and `gcb` fill in defaults if omitted. `meta` may also carry `supports` and `attributes`, which go into `block.json` as they are. A spec with no `icon` gets `core/layout`. Because `gcb.controls` is the same array that lands in `block.fields.json`, you get the full control vocabulary here — defaults, validation, conditional logic, groups — not just the three fields the inline `--controls` shorthand exposes.
+`block_name` is the only required key; `meta` and `gcb` fill in defaults if omitted. `meta` may also carry `supports` and `attributes`, which go into `block.json` as they are. A spec with no `icon` gets `admin-generic`, the same as the `--icon` flag. Because `gcb.controls` is the same array that lands in `block.fields.json`, you get the full control vocabulary here — defaults, validation, conditional logic, groups — not just the three fields the inline `--controls` shorthand exposes.
 
 Point at a file:
 
@@ -1444,7 +1444,7 @@ PHP marker attributes are strings/JSON; React props are real values:
 />
 ```
 
-To have `min` and `max` checked on the server for a custom post type as well, name it in the filter. GCB reads the filter as it loads, so add it from a must-use plugin (`wp-content/mu-plugins/`), not from your theme's `functions.php`:
+To have `min` and `max` checked on the server for a custom post type as well, name it in the filter, from your theme's `functions.php` or a plugin:
 
 ```php
 add_filter('gcb_validation_post_types', function ($types) {
@@ -1882,7 +1882,7 @@ The `taxonomy_term` value shape is `{ taxonomy, term }` — use the term slug, n
 | `contains` | the post has the term (`taxonomy_term`), or the text holds yours. |
 | `not_contains` | the opposite of `contains`. |
 | `>`, `>=`, `<`, `<=` | both are numbers and the comparison holds. |
-| `empty` | the key has no value. |
+| `empty` | the key is one this screen has, and it has no value (a page with no template). |
 | `not_empty` | the key has a value. |
 
 ## How it's evaluated
@@ -1891,7 +1891,7 @@ The evaluator runs in `RuleEngine::matches()` on each registrar's render hook. F
 
 Missing `displayWhen` means "always show" — same behaviour as before this feature existed.
 
-**An unknown key has no value.** A rule on it never passes `=`, `in` or `contains`, so a mistyped key hides the panel instead of showing it on every screen. The negative operators (`!=`, `not_in`, `not_contains`) and `empty` do pass on a key with no value, so check your key names with care when you use one of them.
+**A rule on an unknown key never passes**, whatever its operator: `!=`, `not_in`, `not_contains` and `empty` fail on it too. So a mistyped key hides the panel instead of showing it on every screen. A key is unknown when it is not one of the keys of that surface in the table above: `post_type` on an options page is as unknown as a typo.
 
 ## Examples
 
@@ -2000,7 +2000,7 @@ On a block, rules are checked in the editor as your client works, and WordPress 
 
 This is the same guard that enforces a `<Repeater>` marker's `min` and `max` (see [InnerBlocks, the repeater and areas](https://gutenbergcontrolblocks.com/docs/blocks/inner.html)); one block can be refused for both at once.
 
-How it works: the editor reports each block's errors to the server as they change (`POST /gcb/v1/validation-state`, kept for five minutes), and a `rest_pre_insert_{post_type}` filter refuses the save with a `gcblite_validation_error`. That covers posts, pages and, in the Site Editor, templates and template parts. For a custom post type edited in the block editor, add it with the `gcb_validation_post_types` filter:
+How it works: the editor reports each block's errors to the server as they change (`POST /gcb/v1/validation-state`, kept for five minutes), and a `rest_pre_insert_{post_type}` filter refuses the save with a `gcblite_validation_error`. That covers posts, pages and, in the Site Editor, templates and template parts. For a custom post type edited in the block editor, add it with the `gcb_validation_post_types` filter, from your theme's `functions.php` or a plugin:
 
 ```php
 add_filter( 'gcb_validation_post_types', fn( $types ) => [ ...$types, 'case_study' ] );
@@ -2023,8 +2023,8 @@ Fields on a post type ([Post fields](https://gutenbergcontrolblocks.com/docs/pos
 
 ## Options, term and user fields
 
-- **Options pages:** an invalid save is refused and nothing is stored.
-- **Term and user fields:** the values are saved; the rules are checked on save, but the screen does not yet show which field failed.
+- **Options pages:** an invalid save is refused and nothing is stored. Back on the page, a notice says "Nothing was saved. Some fields need attention:" and lists each field with its message.
+- **Term and user fields:** the values are saved, and the rules are checked on save. When a field fails, the screen that follows shows a notice above the fields, "Your changes were saved, but some fields need attention:", listing each field with its message. It shows once.
 
 ## Config validation (registration time)
 
@@ -2631,7 +2631,7 @@ A compound control — a text input for the heading text plus a dropdown that pi
 
 ## Gotchas
 
-- Write the type as `heading-level` in your `block.fields.json`.
+- `heading` is the same field under a shorter name: `"type": "heading"` shows this control and stores the same `{ text, level }`. Prefer `heading-level` in new blocks.
 - Picking `p`, `div` or `span` shows the author a warning that screen readers skip it when moving between headings. Set `levels` to leave them out.
 - Always validate the saved `level` against a whitelist before rendering — never echo it as a tag name directly, otherwise a bad attribute could render arbitrary HTML.
 
@@ -3830,8 +3830,8 @@ object — { kind: "color" | "gradient" | "image" | "video", color?: string (hex
 - Colour — the theme palette or a custom colour, as the color control.
 - Gradient — the theme gradients or a custom one, as the color control with gradients.
 - Image — the media library, set to cover, contain or tile, fixed or scrolling, with a focal point; and a colour under it. A tiled picture takes a width and repeats; turn Repeat off to paint it once.
-- Video — a YouTube, Vimeo or file address, or an uploaded video; a poster; play by itself (always muted — a background never makes a sound), loop, a pause button, and on phones play it or show the poster. Its poster paints the box until the player is there, and in the editor; the player is laid over the box at render. A hero that moves on the real page is this, not a picture.
-- Render — `\GCBLite\Contract\Fields::background_video($value)` says what plays (src, poster, autoplay, loop, phones, pause) or null; the player is the build's to lay over the box.
+- Video — a YouTube, Vimeo or file address, or an uploaded video; a poster; play by itself (always muted — a background never makes a sound), loop, a pause button, and on phones play it or show the poster. Its poster paints the box, on the page and in the editor; the video itself is the render's to lay over the box (see Render). A hero that moves on the real page is this, not a picture.
+- Render — `\GCBLite\Contract\Fields::background_video($value)` says what plays (src, poster, autoplay, loop, phones, pause) or null. GCB stores the choice and paints the poster; it has no video player and loads no script from another server. Lay your own `<video>` over the box from those values, or call `gcb_media_bg_video($value, $key)`, which the GCB AI add-on provides (without the add-on that call prints nothing and the poster stays).
 - Render — `\GCBLite\Contract\Fields::background_style($value, $scrim = null)` gives the inline style for the box; `$scrim = [color, strength]` is laid as the top layer over a picture (words over a picture need one); the editor computes the base style from `styleOf()`.
 
 ## Config options
@@ -4282,10 +4282,11 @@ object — { x, y } in 0..1
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `default` | `object` | `{ x: 0.5, y: 0.5 }` | Where a new pin starts. |
-| `help` | `string` | `Click or drag on the picture to place the pin. Zoom in for precision.` | The line shown under the picker. This field takes its help text from `help`. |
+| `helpText` | `string` | `Click or drag on the picture to place the pin. Zoom in for precision.` | The line shown under the picker. |
 
 ## Gotchas
 
+- The help line is `helpText`, as on every field. `help`, the key this field used to read, still works.
 - The value is a fraction of the image's box, not pixels — it keeps its place at every size.
 - The element it positions must be `position:absolute` inside the image's box; the control does not add that.
 
@@ -4443,8 +4444,8 @@ Pick one or many posts (or any custom post type). Stores `{ post_type, ids[] }` 
 | `postStatus` | `string` | `publish` | Which post statuses the picker lists. One status, or several as a comma list such as `"publish,draft"`. |
 | `taxonomy` | `string` |  | Pre-filter the results to posts in certain terms: the taxonomy's REST base, such as `categories`. Used together with `taxonomyTerms`. |
 | `taxonomyTerms` | `string` |  | The term IDs to pre-filter by, as a comma list, in the taxonomy named by `taxonomy`. |
-| `enablePostTypeFilter` | `boolean` | `false` | Show a post type dropdown in the picker, when more than one post type is allowed. |
-| `enableTaxonomyFilter` | `boolean` | `false` | Show a dropdown in the picker for each taxonomy listed in `filterTaxonomies`. |
+| `enablePostTypeFilter` | `boolean` | `false` | Show a post type dropdown in the picker, when more than one post type is allowed. Only with `multiple: true`. |
+| `enableTaxonomyFilter` | `boolean` | `false` | Show a dropdown in the picker for each taxonomy listed in `filterTaxonomies`. Only with `multiple: true`: the picker for a single post has a search box and no filters. |
 | `filterTaxonomies` | `{ slug, label }[]` |  | The taxonomies the picker can filter by. `slug` is the taxonomy's REST base, such as `categories`; `label` is the dropdown's name. |
 
 ## Gotchas
@@ -4702,14 +4703,14 @@ A paginated server-side query over a post type. The block renders page 1 server-
 
 ## Stored value
 
-object — the query config (postType, perPage, orderby, order, pagination, filterTaxonomies)
+object — the query config (postType, perPage, orderby, metaKey, order, pagination, filterTaxonomies)
 
 ## Supports
 
 - Server-side WP_Query by post type
 - Pagination (numbered pager or load-more button)
 - Front-end taxonomy filtering (AND across facets, OR within a facet)
-- Ordering (date / title / menu_order / rand / modified)
+- Ordering (date / title / menu_order / rand / modified), or by one of the post's own fields (`meta_value`, `meta_value_num`)
 
 ## Config options
 
@@ -4717,7 +4718,8 @@ object — the query config (postType, perPage, orderby, order, pagination, filt
 |---|---|---|---|
 | `postType` | `string` |  | The post type slug to query (usually the CPT the records live in). |
 | `perPage` | `integer` | `12` | Records per page (1–100, capped at 100). |
-| `orderby` | `string` | `date` | One of: date, title, menu_order, rand, modified. |
+| `orderby` | `string` | `date` | One of: date, title, menu_order, rand, modified, or, to order by one of the post's own fields, `meta_value` (as text) or `meta_value_num` (as a number). The last two need `metaKey`. |
+| `metaKey` | `string` |  | The key of the field (post meta) that `meta_value` and `meta_value_num` order by, such as a post field's `attributeKey`. Lowercase letters, numbers, `_` and `-`. Without it those two orders fall back to date. The editor shows it as "Field key" under "Order by". |
 | `order` | `string` | `DESC` | ASC or DESC. |
 | `pagination` | `string` | `numbered` | `numbered` (page buttons), `loadmore` (a Load-more button), or `none`. |
 | `filterTaxonomies` | `{ slug, label }[]` |  | Taxonomies the visitor can filter by (must belong to the post type). A filter shows on the front end for each one listed; leave it out for no filters. Only these are honoured by the endpoint. |
@@ -5950,7 +5952,38 @@ GCB splits cleanly across hosts: WordPress sits wherever WP traditionally sits (
 NEXT_PUBLIC_WP_URL=https://wp.yoursite.com
 ```
 
-On the WordPress side, in *Settings → Gutenberg Control Blocks*, set the frontend URL — for production, this is the public Vercel / Netlify URL. You can also set it in `wp-config.php` with `GCB_COMPONENT_SERVER_URL`, or with the `gcb_frontend_url` filter.
+On the WordPress side, in *Settings → Gutenberg Control Blocks*, turn on *This site uses a separate front end* and set the *Front-end URL* — for production, this is the public Vercel / Netlify URL. You can also set it in `wp-config.php` with `GCB_COMPONENT_SERVER_URL`, or with the `gcb_frontend_url` filter.
+
+### Which value wins
+
+Each headless setting can come from three places. The first one that gives a value is used:
+
+1. a constant in `wp-config.php`,
+2. a filter,
+3. the settings page.
+
+| Setting | Constant | Filter |
+|---|---|---|
+| Front-end URL | `GCB_COMPONENT_SERVER_URL` | `gcb_frontend_url` |
+| Render secret | `GCB_RENDER_SECRET` | `gcb_render_secret` |
+| Clear the front end's cache on save | `GCB_REVALIDATE_ENABLED` | none |
+| Revalidation endpoint | `GCB_REVALIDATE_URL` | none |
+| Revalidation secret | `GCB_REVALIDATE_SECRET` | none |
+| Google Maps API key | `GCB_GOOGLE_MAPS_API_KEY` | `gcblite_google_maps_api_key` |
+
+The older `GCBLITE_…` constant names still work. A setting that a constant or filter decides is shown read-only on the settings page, marked "Set in wp-config.php" or "Set in code", and a key or secret set that way is never sent to the browser. Keeping secrets in `wp-config.php` means they never live in the database.
+
+Turning *This site uses a separate front end* off stops WordPress using the URL and secrets saved on the settings page, without deleting them. It does not switch off a URL that comes from the constant or the filter.
+
+### The render cache
+
+WordPress caches each block's HTML from your front end. Three things bypass that cache, any one of them is enough:
+
+- `WP_DEBUG` is on,
+- *Disable render cache* is on in the settings (the whole site),
+- `?gcblite_no_cache=1` on the address, for one request, for someone signed in who can edit posts.
+
+Bypassing affects reads only: saving a post still adds its blocks to the cache.
 
 ## The route your frontend serves
 
@@ -5962,7 +5995,7 @@ GET {frontend}/wordpress/render/{slug}?attrs={the block's attributes, as JSON}
 
 `{slug}` is the block's name without `gcb/`. Answer with the block's markup inside a `<wp-block-wrapper data-block-name="{slug}" data-cache-timestamp="{time}">` element. WordPress keeps what is inside the wrapper and drops the rest of the page; a response without the wrapper is treated as a failure, and one without the timestamp is shown but not cached.
 
-Set a shared secret (`GCB_RENDER_SECRET` in `wp-config.php`, or *Render auth secret* in the settings) and WordPress sends it with every request in the `x-gcblite-render-secret` header. Refuse requests that do not carry it.
+Set a shared secret (`GCB_RENDER_SECRET` in `wp-config.php`, or *Render secret* in the settings) and WordPress sends it with every request in the `x-gcblite-render-secret` header. Refuse requests that do not carry it.
 
 ## Pattern 1 — Vercel + WP-on-anything
 
@@ -6025,23 +6058,10 @@ Every REST route GCB registers, read from its `register_rest_route()` calls. Met
 
 | Method | Route | Access | Source |
 |---|---|---|---|
-| GET | `/wp-json/gcbpro/v1/blocks` | Needs `manage_options` | `Eject/EjectAPI.php:33` |
-| POST | `/wp-json/gcbpro/v1/eject-block` | Needs `manage_options` | `Eject/EjectAPI.php:39` |
-| POST | `/wp-json/gcbpro/v1/eject` | Needs `manage_options` | `Eject/EjectAPI.php:47` |
 
 Source paths are under the plugin's `includes/` folder.
 
 ## Notes from the code
-
-### `GET /wp-json/gcbpro/v1/blocks`
-
-### `POST /wp-json/gcbpro/v1/eject-block`
-
-Arguments: `slug`, `name`.
-
-### `POST /wp-json/gcbpro/v1/eject`
-
-Arguments: `slug`, `slugs`, `package`, `dry_run`, `force`.
 
 ## Fields added to WordPress's own routes
 
@@ -6109,7 +6129,7 @@ The plugin's main file. The plugin defines GCBLITE_PLUGIN_FILE (see README); wit
 
 - **@return** string
 
-_Source: `includes/Licence/gcblite-licence.php:41`_
+_Source: `includes/Licence/gcblite-licence.php:42`_
 
 ### `gcblite_licence_basename()`
 
@@ -6121,7 +6141,7 @@ gcblite_licence_basename()
 
 - **@return** string
 
-_Source: `includes/Licence/gcblite-licence.php:62`_
+_Source: `includes/Licence/gcblite-licence.php:63`_
 
 ### `gcblite_licence_slug()`
 
@@ -6133,7 +6153,7 @@ gcblite_licence_slug()
 
 - **@return** string
 
-_Source: `includes/Licence/gcblite-licence.php:80`_
+_Source: `includes/Licence/gcblite-licence.php:81`_
 
 ### `gcblite_licence_installed_version()`
 
@@ -6145,7 +6165,7 @@ The installed version.
 
 - **@return** string
 
-_Source: `includes/Licence/gcblite-licence.php:98`_
+_Source: `includes/Licence/gcblite-licence.php:99`_
 
 ### `gcblite_licence_site()`
 
@@ -6157,7 +6177,7 @@ This site's address, as the licence server counts it.
 
 - **@return** string
 
-_Source: `includes/Licence/gcblite-licence.php:123`_
+_Source: `includes/Licence/gcblite-licence.php:124`_
 
 ### `gcblite_licence_get()`
 
@@ -6169,12 +6189,12 @@ The stored licence.
 
 - **@return** array
 
-_Source: `includes/Licence/gcblite-licence.php:148`_
+_Source: `includes/Licence/gcblite-licence.php:149`_
 
 ### `gcblite_licence_save()`
 
 ```php
-gcblite_licence_save( $changes )
+gcblite_licence_save($changes)
 ```
 
 Save the licence (merged into what's stored).
@@ -6182,7 +6202,7 @@ Save the licence (merged into what's stored).
 - **@param** `array` `$changes` Fields to change.
 - **@return** array The licence as saved.
 
-_Source: `includes/Licence/gcblite-licence.php:179`_
+_Source: `includes/Licence/gcblite-licence.php:180`_
 
 ### `gcblite_licence_is_active()`
 
@@ -6194,12 +6214,12 @@ Whether updates are on. For the updater and the admin screens only (see the note
 
 - **@return** bool
 
-_Source: `includes/Licence/gcblite-licence.php:199`_
+_Source: `includes/Licence/gcblite-licence.php:200`_
 
 ### `gcblite_licence_request()`
 
 ```php
-gcblite_licence_request( $path, $params )
+gcblite_licence_request($path, $params)
 ```
 
 Call the licence server.
@@ -6208,12 +6228,12 @@ Call the licence server.
 - **@param** `array` `$params` Sent as a form body.
 - **@return** array|WP_Error The decoded JSON (with 'http_code'), or an error when the server can't be reached.
 
-_Source: `includes/Licence/gcblite-licence.php:220`_
+_Source: `includes/Licence/gcblite-licence.php:221`_
 
 ### `gcblite_licence_from_reply()`
 
 ```php
-gcblite_licence_from_reply( $licence, $activated )
+gcblite_licence_from_reply($licence, $activated)
 ```
 
 Turn a server reply's licence block into what we store.
@@ -6222,12 +6242,12 @@ Turn a server reply's licence block into what we store.
 - **@param** `bool` `$activated` Whether this site is on the licence.
 - **@return** array
 
-_Source: `includes/Licence/gcblite-licence.php:256`_
+_Source: `includes/Licence/gcblite-licence.php:257`_
 
 ### `gcblite_licence_activate()`
 
 ```php
-gcblite_licence_activate( $key )
+gcblite_licence_activate($key)
 ```
 
 Activate a key on this site.
@@ -6235,7 +6255,7 @@ Activate a key on this site.
 - **@param** `string` `$key` The key as typed.
 - **@return** array|WP_Error The stored licence, or why it failed.
 
-_Source: `includes/Licence/gcblite-licence.php:291`_
+_Source: `includes/Licence/gcblite-licence.php:292`_
 
 ### `gcblite_licence_deactivate()`
 
@@ -6247,7 +6267,7 @@ Deactivate this site, freeing its place on the licence. The key is forgotten too
 
 - **@return** true|WP_Error
 
-_Source: `includes/Licence/gcblite-licence.php:345`_
+_Source: `includes/Licence/gcblite-licence.php:346`_
 
 ### `gcblite_licence_refresh()`
 
@@ -6259,7 +6279,7 @@ Ask the server for the licence's current state (read-only) and store it.
 
 - **@return** array|WP_Error
 
-_Source: `includes/Licence/gcblite-licence.php:383`_
+_Source: `includes/Licence/gcblite-licence.php:384`_
 
 ### `gcblite_licence_forget_update_info()`
 
@@ -6269,7 +6289,7 @@ gcblite_licence_forget_update_info()
 
 Drop the cached update info, so the next update check asks the server again.
 
-_Source: `includes/Licence/gcblite-licence.php:422`_
+_Source: `includes/Licence/gcblite-licence.php:423`_
 
 ## includes
 
@@ -6286,7 +6306,7 @@ _Source: `includes/Licence/includes/licence-admin.php:23`_
 ### `gcblite_licence_action_link()`
 
 ```php
-gcblite_licence_action_link( $links )
+gcblite_licence_action_link($links)
 ```
 
 A "Licence" link beside Deactivate on the Plugins screen.
@@ -6326,12 +6346,12 @@ gcblite_licence_render_result()
 
 Show the outcome of the last activate/deactivate (kept for one page load).
 
-_Source: `includes/Licence/includes/licence-admin.php:193`_
+_Source: `includes/Licence/includes/licence-admin.php:119`_
 
 ### `gcblite_licence_redirect()`
 
 ```php
-gcblite_licence_redirect( $type, $text )
+gcblite_licence_redirect($type, $text)
 ```
 
 Remember an outcome and go back to the screen.
@@ -6339,7 +6359,7 @@ Remember an outcome and go back to the screen.
 - **@param** `string` `$type` 'ok' or 'error'.
 - **@param** `string` `$text` What to say.
 
-_Source: `includes/Licence/includes/licence-admin.php:221`_
+_Source: `includes/Licence/includes/licence-admin.php:147`_
 
 ### `gcblite_licence_handle_activate()`
 
@@ -6349,7 +6369,7 @@ gcblite_licence_handle_activate()
 
 The Activate button.
 
-_Source: `includes/Licence/includes/licence-admin.php:246`_
+_Source: `includes/Licence/includes/licence-admin.php:172`_
 
 ### `gcblite_licence_handle_deactivate()`
 
@@ -6359,7 +6379,7 @@ gcblite_licence_handle_deactivate()
 
 The Deactivate / Remove key buttons.
 
-_Source: `includes/Licence/includes/licence-admin.php:271`_
+_Source: `includes/Licence/includes/licence-admin.php:197`_
 
 ### `gcblite_licence_notice()`
 
@@ -6369,12 +6389,12 @@ gcblite_licence_notice()
 
 A notice on the Dashboard, Plugins and Updates screens when updates are off. Never on every screen: the blocks still work, so this is a reminder, not an alarm.
 
-_Source: `includes/Licence/includes/licence-admin.php:296`_
+_Source: `includes/Licence/includes/licence-admin.php:222`_
 
 ### `gcblite_updater_fetch()`
 
 ```php
-gcblite_updater_fetch( $force = false )
+gcblite_updater_fetch($force = false)
 ```
 
 Ask the licence server about the latest release. Cached for 6 hours (1 hour after a failure).
@@ -6387,7 +6407,7 @@ _Source: `includes/Licence/includes/licence-updater.php:31`_
 ### `gcblite_updater_inject()`
 
 ```php
-gcblite_updater_inject( $transient )
+gcblite_updater_inject($transient)
 ```
 
 Add GCB to WordPress's list of plugin updates.
@@ -6400,7 +6420,7 @@ _Source: `includes/Licence/includes/licence-updater.php:90`_
 ### `gcblite_updater_details()`
 
 ```php
-gcblite_updater_details( $result, $action, $args )
+gcblite_updater_details($result, $action, $args)
 ```
 
 The "View details" popup on the Plugins and Updates screens.
@@ -6415,7 +6435,7 @@ _Source: `includes/Licence/includes/licence-updater.php:141`_
 ### `gcblite_updater_after_upgrade()`
 
 ```php
-gcblite_updater_after_upgrade( $upgrader, $extra )
+gcblite_updater_after_upgrade($upgrader, $extra)
 ```
 
 After GCB updates, forget the cached release so the next check sees the new version as current.
@@ -6428,7 +6448,7 @@ _Source: `includes/Licence/includes/licence-updater.php:180`_
 ### `gcblite_updater_renew_message()`
 
 ```php
-gcblite_updater_renew_message( $plugin_data, $response )
+gcblite_updater_renew_message($plugin_data, $response)
 ```
 
 On the Plugins screen, under "There is a new version": say why there's no update link.
@@ -6950,41 +6970,42 @@ Every `gcblite_*` (and `gcb_*`) action and filter the plugin fires, found by rea
 | Hook | Type | Fired in |
 |---|---|---|
 | [`gcb_block_dirs`](#gcb_block_dirs) | filter | `includes/Blocks/BlockLoader.php:313`<br>`includes/Eject/Standalone/Source.php:53` |
-| [`gcb_block_fields`](#gcb_block_fields) | filter | `includes/Blocks/BlockLoader.php:591` |
-| [`gcb_block_html`](#gcb_block_html) | filter | `includes/Blocks/BlockLoader.php:502` |
+| [`gcb_block_fields`](#gcb_block_fields) | filter | `includes/Blocks/BlockLoader.php:598` |
+| [`gcb_block_html`](#gcb_block_html) | filter | `includes/Blocks/BlockLoader.php:509` |
 | [`gcb_blocks_raw`](#gcb_blocks_raw) | filter | `includes/RestAPI/RawBlocksField.php:94` |
-| [`gcb_brand_marks`](#gcb_brand_marks) | filter | `includes/Blocks/BrandMarks.php:48` |
-| [`gcb_builder_block_roots`](#gcb_builder_block_roots) | filter | `includes/RestAPI/BuilderAPI.php:316` |
+| [`gcb_brand_marks`](#gcb_brand_marks) | filter | `includes/Blocks/BrandMarks.php:49` |
+| [`gcb_builder_block_roots`](#gcb_builder_block_roots) | filter | `includes/RestAPI/BuilderAPI.php:317` |
 | [`gcb_close_wp_front`](#gcb_close_wp_front) | filter | `includes/Frontend/Headless.php:138` |
 | [`gcb_control_types`](#gcb_control_types) | filter | `includes/Fields/ControlTypes.php:169` |
 | [`gcb_custom_icons`](#gcb_custom_icons) | filter | `includes/Icons/IconCollection.php:121` |
-| [`gcb_editor_preview_html`](#gcb_editor_preview_html) | filter | `includes/RestAPI/RenderAPI.php:435` |
-| [`gcb_eject_class_roots`](#gcb_eject_class_roots) | filter | `includes/Eject/Standalone/Helpers.php:70` |
+| [`gcb_editor_preview_html`](#gcb_editor_preview_html) | filter | `includes/RestAPI/RenderAPI.php:439` |
+| [`gcb_eject_class_roots`](#gcb_eject_class_roots) | filter | `includes/Eject/Standalone/Helpers.php:119` |
 | [`gcb_eject_search_dirs`](#gcb_eject_search_dirs) | filter | `includes/Eject/Standalone/Source.php:41` |
 | [`gcb_eject_site_css`](#gcb_eject_site_css) | filter | `includes/Eject/Standalone/Package.php:741` |
 | [`gcb_embed_hosts`](#gcb_embed_hosts) | filter | `includes/Render/embed.php:46` |
 | [`gcb_expose_blocks_raw`](#gcb_expose_blocks_raw) | filter | `includes/RestAPI/RawBlocksField.php:50` |
 | [`gcb_focus_field_attribute`](#gcb_focus_field_attribute) | filter | `includes/FocusField/helpers.php:48` |
-| [`gcb_force_component_server`](#gcb_force_component_server) | filter | `includes/RestAPI/RenderAPI.php:335` |
-| [`gcb_frontend_url`](#gcb_frontend_url) | filter | `includes/Assets/EditorAssets.php:99`<br>`includes/Frontend/Url.php:40` |
+| [`gcb_force_component_server`](#gcb_force_component_server) | filter | `includes/RestAPI/RenderAPI.php:338` |
+| [`gcb_frontend_url`](#gcb_frontend_url) | filter | `includes/Assets/EditorAssets.php:99`<br>`includes/Frontend/Url.php:43` |
 | [`gcb_google_maps_api_key`](#gcb_google_maps_api_key) | filter | `includes/Integrations/GoogleMapsKey.php:58` |
 | [`gcb_headless_links`](#gcb_headless_links) | filter | `includes/Frontend/Headless.php:48` |
 | [`gcb_icon_block_roots`](#gcb_icon_block_roots) | filter | `includes/Icons/DrawnIcons.php:536` |
 | [`gcb_icon_sources`](#gcb_icon_sources) | filter | `includes/Icons/IconSources.php:36` |
 | [`gcb_icon_svg`](#gcb_icon_svg) | filter | `includes/Eject/Standalone/carried.php:36`<br>`includes/Render/text.php:131` |
 | [`gcb_kit_dirs`](#gcb_kit_dirs) | filter | `includes/Eject/Standalone/Kit.php:27` |
-| [`gcb_offered_blocks`](#gcb_offered_blocks) | filter | `includes/Blocks/BlockExamples.php:246` |
+| [`gcb_offered_blocks`](#gcb_offered_blocks) | filter | `includes/Blocks/BlockExamples.php:251` |
 | [`gcb_post_card`](#gcb_post_card) | filter | `includes/Render/card.php:38` |
 | [`gcb_post_type_schema`](#gcb_post_type_schema) | filter | `includes/PostTypes/Schema.php:25` |
 | [`gcb_preview_allowed_html`](#gcb_preview_allowed_html) | filter | `includes/Rendering/PreviewSanitizer.php:161` |
 | [`gcb_public_user_field_value`](#gcb_public_user_field_value) | filter | `includes/User/Registrar.php:178` |
 | [`gcb_query_loop_kit_args`](#gcb_query_loop_kit_args) | filter | `includes/Blocks/Queries/QueryLoop.php:232` |
 | [`gcb_register_control_types`](#gcb_register_control_types) | action | `includes/Fields/ControlTypes.php:120` |
+| [`gcb_render_helper_files`](#gcb_render_helper_files) | filter | `includes/Eject/Standalone/Helpers.php:71` |
 | [`gcb_render_secret`](#gcb_render_secret) | filter | `includes/Frontend/Secret.php:52` |
 | [`gcb_revalidate_paths`](#gcb_revalidate_paths) | filter | `includes/RestAPI/CacheRevalidator.php:127` |
-| [`gcb_settings_after_form`](#gcb_settings_after_form) | action | `includes/Admin/Settings.php:348` |
+| [`gcb_settings_after_form`](#gcb_settings_after_form) | action | `includes/Admin/Settings.php:410` |
 | [`gcb_user_is_public`](#gcb_user_is_public) | filter | `includes/User/Registrar.php:205` |
-| [`gcb_validation_post_types`](#gcb_validation_post_types) | filter | `includes/RestAPI/ValidationAPI.php:53`<br>`includes/RestAPI/ValidationAPI.php:54` |
+| [`gcb_validation_post_types`](#gcb_validation_post_types) | filter | `includes/RestAPI/ValidationAPI.php:60` |
 | [`gcblite_google_maps_api_key`](#gcblite_google_maps_api_key) | filter | `includes/Integrations/GoogleMapsKey.php:48` |
 
 ## gcb_block_dirs
@@ -7309,6 +7330,16 @@ do_action('gcb_register_control_types');
 
 Fired in: Fires on `init` at priority 4, just before blocks are registered and typed — register field types here:
 
+## gcb_render_helper_files
+
+Filter. Called as:
+
+```php
+apply_filters('gcb_render_helper_files', []);
+```
+
+Fired in: Render helper files that are not this plugin's: another plugin adds the path of a file of plain, guarded functions on `gcb_render_helper_files` (GCB AI: the video player helper, gcb_media_html and its kin), and Eject carries from it as it does from includes/Render.
+
 ## gcb_render_secret
 
 Filter. Called as:
@@ -7350,11 +7381,10 @@ Fired in: Is this user shown to whoever asks? Core's rule for its users endpoint
 Filter. Called as:
 
 ```php
-apply_filters('gcb_validation_post_types', [...]);
 apply_filters('gcb_validation_post_types', []);
 ```
 
-Let CPTs / custom surfaces opt in: apply_filters('gcb_validation_post_types', [...]).
+Fired in: Guard the saves of each post type named through the gcb_validation_post_types filter.
 
 ## gcblite_google_maps_api_key
 
@@ -7417,15 +7447,15 @@ define('GCBLITE_COMPONENT_SERVER_URL', 'https://your-frontend.example.com');
 
 | Constant | Read in |
 |---|---|
-| [`GCB_EDITOR_PREVIEW`](#gcb_editor_preview) | `includes/RestAPI/RenderAPI.php:389` |
-| [`GCB_LICENCE_API`](#gcb_licence_api) | `includes/Licence/gcblite-licence.php:23`<br>`includes/Licence/gcblite-licence.php:30` |
+| [`GCB_EDITOR_PREVIEW`](#gcb_editor_preview) | `includes/RestAPI/RenderAPI.php:393` |
+| [`GCB_LICENCE_API`](#gcb_licence_api) | `includes/Licence/gcblite-licence.php:24`<br>`includes/Licence/gcblite-licence.php:31` |
 | [`GCB_PLUGIN_FILE`](#gcb_plugin_file) | `gutenberg-control-blocks.php:24` |
-| [`GCBLITE_EDITOR_PREVIEW`](#gcblite_editor_preview) | `includes/RestAPI/RenderAPI.php:386` |
-| [`GCBLITE_LICENCE_API`](#gcblite_licence_api) | `includes/Licence/gcblite-licence.php:23`<br>`includes/Licence/gcblite-licence.php:26` |
+| [`GCBLITE_EDITOR_PREVIEW`](#gcblite_editor_preview) | `includes/RestAPI/RenderAPI.php:390` |
+| [`GCBLITE_LICENCE_API`](#gcblite_licence_api) | `includes/Licence/gcblite-licence.php:24`<br>`includes/Licence/gcblite-licence.php:27` |
 
 ## GCB_EDITOR_PREVIEW
 
-Where it is first read (`includes/RestAPI/RenderAPI.php:389`):
+Where it is first read (`includes/RestAPI/RenderAPI.php:393`):
 
 ```php
     if (!defined('GCB_EDITOR_PREVIEW')) {
@@ -7436,13 +7466,13 @@ Where it is first read (`includes/RestAPI/RenderAPI.php:389`):
 
 ## GCB_LICENCE_API
 
-Where it is first read (`includes/Licence/gcblite-licence.php:23`):
+Where it is first read (`includes/Licence/gcblite-licence.php:24`):
 
 ```php
-if ( ! defined( 'GCBLITE_LICENCE_API' ) && defined( 'GCB_LICENCE_API' ) ) {
-	define( 'GCBLITE_LICENCE_API', GCB_LICENCE_API ); // 1.3.1: the new name, read first
+if (!defined('GCBLITE_LICENCE_API') && defined('GCB_LICENCE_API')) {
+    define('GCBLITE_LICENCE_API', GCB_LICENCE_API); // 1.3.1: the new name, read first
 }
-if ( ! defined( 'GCBLITE_LICENCE_API' ) ) {
+if (!defined('GCBLITE_LICENCE_API')) {
 ```
 
 ## GCB_PLUGIN_FILE
@@ -7458,7 +7488,7 @@ define('GCBLITE_PLUGIN_URL', plugin_dir_url(__FILE__));
 
 ## GCBLITE_EDITOR_PREVIEW
 
-Where it is first read (`includes/RestAPI/RenderAPI.php:386`):
+Where it is first read (`includes/RestAPI/RenderAPI.php:390`):
 
 ```php
 if (!defined('GCBLITE_EDITOR_PREVIEW')) {
@@ -7469,11 +7499,11 @@ if (!defined('GCB_EDITOR_PREVIEW')) {
 
 ## GCBLITE_LICENCE_API
 
-Where it is first read (`includes/Licence/gcblite-licence.php:23`):
+Where it is first read (`includes/Licence/gcblite-licence.php:24`):
 
 ```php
-if ( ! defined( 'GCBLITE_LICENCE_API' ) && defined( 'GCB_LICENCE_API' ) ) {
-	define( 'GCBLITE_LICENCE_API', GCB_LICENCE_API ); // 1.3.1: the new name, read first
+if (!defined('GCBLITE_LICENCE_API') && defined('GCB_LICENCE_API')) {
+    define('GCBLITE_LICENCE_API', GCB_LICENCE_API); // 1.3.1: the new name, read first
 }
-if ( ! defined( 'GCBLITE_LICENCE_API' ) ) {
+if (!defined('GCBLITE_LICENCE_API')) {
 ```

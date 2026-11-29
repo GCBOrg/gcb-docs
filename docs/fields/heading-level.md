@@ -26,7 +26,7 @@ A compound control — a text input for the heading text plus a dropdown that pi
 
 ## Gotchas
 
-- Write the type as `heading-level` in your `block.fields.json`.
+- `heading` is the same field under a shorter name: `"type": "heading"` shows this control and stores the same `{ text, level }`. Prefer `heading-level` in new blocks.
 - Picking `p`, `div` or `span` shows the author a warning that screen readers skip it when moving between headings. Set `levels` to leave them out.
 - Always validate the saved `level` against a whitelist before rendering — never echo it as a tag name directly, otherwise a bad attribute could render arbitrary HTML.
 

@@ -1,6 +1,6 @@
 # Gutenberg Control Blocks: documentation
 
-The docs for [Gutenberg Control Blocks](https://gutenbergcontrolblocks.com) (GCB), a professional, code-first WordPress plugin for building custom Gutenberg blocks. These are the same pages as https://gutenbergcontrolblocks.com/docs/, as plain markdown, for Gutenberg Control Blocks 1.3.1.
+The docs for [Gutenberg Control Blocks](https://gutenbergcontrolblocks.com) (GCB), a professional, code-first WordPress plugin for building custom Gutenberg blocks. These are the same pages as https://gutenbergcontrolblocks.com/docs/, as plain markdown, for Gutenberg Control Blocks 1.3.2.
 
 ## How you build a block
 

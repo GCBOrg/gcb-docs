@@ -48,7 +48,7 @@ So `name:text` and `name:text:Name` produce the same control; `name` alone gives
 | `<name>` | Block slug — lowercase, hyphenated. Required unless you pass `--spec` or `--stdin`. |
 | `--title=<title>` | Display title. Defaults to a title-cased `<name>`. |
 | `--description=<text>` | Block description. |
-| `--icon=<dashicon>` | Dashicon name. Default `admin-generic`. |
+| `--icon=<dashicon>` | [Dashicon](https://developer.wordpress.org/resource/dashicons/) name, without the `dashicons-` prefix. Default `admin-generic`. |
 | `--category=<cat>` | Block category. Default `widgets`. |
 | `--controls=<csv>` | Controls in the `attributeKey:type:Label` format above. |
 | `--spec=<file>` | Read a JSON spec from a file (see below). |
@@ -85,7 +85,7 @@ For anything past a couple of simple controls, describe the block as JSON. The s
 }
 ```
 
-`block_name` is the only required key; `meta` and `gcb` fill in defaults if omitted. `meta` may also carry `supports` and `attributes`, which go into `block.json` as they are. A spec with no `icon` gets `core/layout`. Because `gcb.controls` is the same array that lands in `block.fields.json`, you get the full control vocabulary here — defaults, validation, conditional logic, groups — not just the three fields the inline `--controls` shorthand exposes.
+`block_name` is the only required key; `meta` and `gcb` fill in defaults if omitted. `meta` may also carry `supports` and `attributes`, which go into `block.json` as they are. A spec with no `icon` gets `admin-generic`, the same as the `--icon` flag. Because `gcb.controls` is the same array that lands in `block.fields.json`, you get the full control vocabulary here — defaults, validation, conditional logic, groups — not just the three fields the inline `--controls` shorthand exposes.
 
 Point at a file:
 
