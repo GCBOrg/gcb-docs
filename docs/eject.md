@@ -106,6 +106,7 @@ The CLI and the plugin's screen keep the same copies, so either can undo the oth
 
 ## Limits
 
+- **Blocks with a `render.php`.** Eject carries a block's PHP template, so the Eject page lists the blocks that have one. A block drawn by your own front end keeps its template there.
 - **Move content first, then switch GCB off.** Until content is moved, pages use the GCB blocks, and without GCB they show as unsupported blocks. Move content works from the ejected plugin with GCB off too.
 - **What Move content does not reach:** a theme's template files on disk, patterns registered in PHP, and block markup kept outside post content. Those keep the GCB names.
 - **`editLayout`.** GCB's editor-only `editLayout` attribute (how the Studio arranges a list's items while editing) is not in the ejected `block.json`; a saved value is ignored. Every field attribute carries with the same name.
